@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Биология 5 класс: Интерактивный тест</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        /* Режим Доски */
+        .board-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: center;
+        }
+        .qr-box {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            width: 210px;
+            flex-shrink: 0;
+        }
+        .qr-box img {
+            width: 180px;
+            height: 180px;
+            display: block;
+            margin: 0 auto;
+        }
+        .qr-label {
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 13px;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+        .board-info {
+            flex: 1;
+            min-width: 250px;
+        }
+        h1 {
+            margin: 0 0 10px 0;
+            color: var(--accent);
+            font-size: 28px;
+        }
+        .room-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .desc {
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background: #1e3a8a; color: #93c5fd; border: 1px solid #2563eb; }
+        .btn-primary:hover { background: #1d4ed8; color: #fff; }
+        .btn-danger { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
+        .btn-danger:hover { background: #b91c1c; color: #fff; }
+        .btn-success { background: var(--success); color: #052e16; }
+        .btn-success:hover { background: #16a34a; color: #fff; }
+        .btn-accent { background: var(--accent); color: #0f172a; width: 100%; justify-content: center; font-size: 17px; padding: 14px; }
+        .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+
+        .warning-banner {
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid #eab308;
+            color: #fde047;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Рейтинг */
+        .rating-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+        .rating-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .rating-count {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .student-row {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+        }
+        .student-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 17px;
+        }
+        .score-badge {
+            color: var(--success);
+            background: rgba(34, 197, 94, 0.15);
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+        .progress-bg {
+            width: 100%;
+            height: 10px;
+            background: #334155;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.4s ease;
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px 10px;
+        }
+
+        /* Режим Ученика (Телефон) */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: #fff;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .q-card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .q-title {
+            font-weight: 600;
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+        .opt-label {
+            display: block;
+            padding: 10px 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .opt-label:hover {
+            border-color: var(--accent);
+        }
+        .opt-label input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="local-warning" class="warning-banner">
+        ⚠️ <b>Внимание:</b> Вы открыли файл локально с устройства. Чтобы QR-код открывался на телефонах учеников через интернет, загрузите этот файл на <b>GitHub Pages</b> (например, в репозиторий <code>biology-test</code>).
+    </div>
+
+    <!-- ЭКРАН ИНТЕРАКТИВНОЙ ДОСКИ -->
+    <div id="board-view">
+        <div class="card">
+            <div class="board-header">
+                <div class="qr-box">
+                    <img id="qr-img" src="" alt="QR-код теста">
+                    <div class="qr-label">СКАНИРУЙ И ПРОХОДИ</div>
+                </div>
+                <div class="board-info">
+                    <h1>🌿 Биология 5 класс: Тест</h1>
+                    <div class="room-badge" id="room-display">Комната #0000</div>
+                    <p class="desc">
+                        Наведите камеру телефона на QR-код слева, введите своё имя и ответьте на 10 вопросов. Результаты появятся в таблице ниже автоматически.
+                    </p>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="newRoom()">➕ Новая комната</button>
+                        <button class="btn-danger" onclick="clearResults()">🗑️ Очистить</button>
+                        <button class="btn-primary" onclick="openTestHere()">📱 Открыть тест здесь</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="rating-header">
+                <h2 class="rating-title">🏆 Рейтинг участников</h2>
+                <span class="rating-count" id="participants-count">Участников: 0</span>
+            </div>
+            <div id="leaderboard-list">
+                <div class="empty-state">Пока никто не прошёл тест. Отсканируйте QR-код!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН ПРОХОЖДЕНИЯ ТЕСТА (ДЛЯ ТЕЛЕФОНА) -->
+    <div id="quiz-view" class="hidden">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h1 style="margin:0; font-size:22px;">🌿 Биология (5 класс)</h1>
+                <span class="room-badge" id="quiz-room-badge" style="margin:0;">Комната</span>
+            </div>
+            
+            <div id="quiz-form-area">
+                <div class="input-group">
+                    <label style="font-weight:bold; color:var(--accent);">Введите ваше имя и фамилию:</label>
+                    <input type="text" id="student-name" placeholder="Например: Амир" required>
+                </div>
+                <div id="questions-container"></div>
+                <button class="btn-accent" id="submit-btn" onclick="submitQuiz()">✅ Отправить результат на доску</button>
+            </div>
+
+            <div id="quiz-done-area" class="hidden" style="text-align:center; padding: 20px 0;">
+                <h2 style="color:var(--success); font-size:26px;">Результат отправлен!</h2>
+                <p id="personal-score-text" style="font-size:20px; font-weight:bold;"></p>
+                <p style="color:var(--text-muted);">Посмотрите на интерактивную доску — ваше имя уже в списке.</p>
+                <button class="btn-primary" style="margin-top:15px;" onclick="backToBoard()">🖥️ Вернуться к экрану доски</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const QUESTIONS = [
+        { q: "Как называется наука о живой природе?", opts: ["География", "Биология", "Физика", "Астрономия"], ans: 1 },
+        { q: "Какой увеличительный прибор используют для изучения строения клетки?", opts: ["Телескоп", "Бинокль", "Микроскоп", "Барометр"], ans: 2 },
+        { q: "Какая часть клетки хранит наследственную информацию и управляет её работой?", opts: ["Цитоплазма", "Мембрана", "Ядро", "Вакуоль"], ans: 2 },
+        { q: "Как называется процесс образования органических веществ в растениях на свету?", opts: ["Дыхание", "Фотосинтез", "Испарение", "Питание"], ans: 1 },
+        { q: "К какому царству живой природы относятся дрожжи, мухомор и шампиньон?", opts: ["Растения", "Животные", "Бактерии", "Грибы"], ans: 3 },
+        { q: "Как называются организмы, клетки которых не имеют оформленного ядра?", opts: ["Бактерии", "Растения", "Животные", "Грибы"], ans: 0 },
+        { q: "Какой газ поглощают растения при фотосинтезе?", opts: ["Кислород", "Азот", "Углекислый газ", "Водород"], ans: 2 },
+        { q: "Что из перечисленного относится к неживой природе?", opts: ["Берёза", "Гранит", "Дождевой червь", "Опёнок"], ans: 1 },
+        { q: "Какой орган растения закрепляет его в почве и поглощает воду с минеральными солями?", opts: ["Стебель", "Лист", "Цветок", "Корень"], ans: 3 },
+        { q: "Среда обитания, в которой живут кроты и дождевые черви:", opts: ["Водная", "Почвенная", "Наземно-воздушная", "Организменная"], ans: 1 }
+    ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode');
+    let roomId = urlParams.get('room') || localStorage.getItem('bio_active_room');
+
+    if (!roomId) {
+        roomId = Math.floor(1000 + Math.random() * 9000).toString();
+        localStorage.setItem('bio_active_room', roomId);
+    }
+
+    // Проверка локального запуска
+    if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+        document.getElementById('local-warning').style.display = 'block';
+    }
+
+    // Базовый URL без параметров
+    const baseUrl = window.location.href.split('?')[0];
+
+    if (mode === 'quiz') {
+        initQuizMode();
+    } else {
+        initBoardMode();
+    }
+
+    function initBoardMode() {
+        document.getElementById('board-view').classList.remove('hidden');
+        document.getElementById('quiz-view').classList.add('hidden');
+        document.getElementById('room-display').innerText = `Комната #${roomId}`;
+
+        const quizUrl = `${baseUrl}?mode=quiz&room=${roomId}`;
+        const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(quizUrl)}`;
+        document.getElementById('qr-img').src = qrApi;
+
+        loadLeaderboard();
+        setInterval(loadLeaderboard, 3000); // Автообновление каждые 3 секунды
+    }
+
+    function newRoom() {
+        roomId = Math.floor(1000 + Math.random() * 9000).toString();
+        localStorage.setItem('bio_active_room', roomId);
+        initBoardMode();
+    }
+
+    function openTestHere() {
+        window.location.href = `${baseUrl}?mode=quiz&room=${roomId}`;
+    }
+
+    function backToBoard() {
+        window.location.href = baseUrl;
+    }
+
+    // Работа с облачным бесплатным хранилищем kvdb / npoint или jsonblob для синхронизации между телефоном и доской
+    const API_URL = `https://kvdb.io/A9x7P2mK8qL4vN1zR6wT3y/bio5_room_${roomId}`;
+
+    async function loadLeaderboard() {
+        let results = [];
+        // Сначала берем из локальной памяти (если открыто на одном устройстве)
+        const localData = JSON.parse(localStorage.getItem(`bio_res_${roomId}`) || '[]');
+        results = localData;
+
+        // Пробуем подтянуть из облака (для синхронизации телефонов и доски)
+        try {
+            const resp = await fetch(API_URL);
+            if (resp.ok) {
+                const cloudData = await resp.json();
+                if (Array.isArray(cloudData)) {
+                    results = cloudData;
+                    localStorage.setItem(`bio_res_${roomId}`, JSON.stringify(results));
+                }
+            }
+        } catch (e) {}
+
+        renderLeaderboard(results);
+    }
+
+    function renderLeaderboard(results) {
+        const listEl = document.getElementById('leaderboard-list');
+        const countEl = document.getElementById('participants-count');
+        countEl.innerText = `Участников: ${results.length}`;
+
+        if (results.length === 0) {
+            listEl.innerHTML = `<div class="empty-state">Пока никто не прошёл тест. Отсканируйте QR-код!</div>`;
+            return;
+        }
+
+        // Сортировка по убыванию баллов
+        results.sort((a, b) => b.score - a.score);
+
+        listEl.innerHTML = results.map((r, idx) => {
+            const percent = Math.round((r.score / r.total) * 100);
+            const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : `${idx + 1}. `;
+            return `
+                <div class="student-row">
+                    <div class="student-top">
+                        <span>${medal}${escapeHtml(r.name)}</span>
+                        <span class="score-badge">${r.score} / ${r.total}</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-fill" style="width: ${percent}%;"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function clearResults() {
+        localStorage.removeItem(`bio_res_${roomId}`);
+        renderLeaderboard([]);
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify([])
+            });
+        } catch (e) {}
+    }
+
+    function initQuizMode() {
+        document.getElementById('board-view').classList.add('hidden');
+        document.getElementById('quiz-view').classList.remove('hidden');
+        document.getElementById('quiz-room-badge').innerText = `Комната #${roomId}`;
+
+        const qContainer = document.getElementById('questions-container');
+        qContainer.innerHTML = QUESTIONS.map((item, idx) => `
+            <div class="q-card">
+                <div class="q-title">${idx + 1}. ${item.q}</div>
+                ${item.opts.map((opt, optIdx) => `
+                    <label class="opt-label">
+                        <input type="radio" name="q_${idx}" value="${optIdx}"> ${opt}
+                    </label>
+                `).join('')}
+            </div>
+        `).join('');
+    }
+
+    async function submitQuiz() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        if (!nameInput) {
+            alert("Пожалуйста, введите ваше имя!");
+            return;
+        }
+
+        let score = 0;
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const selected = document.querySelector(`input[name="q_${i}"]:checked`);
+            if (!selected) {
+                alert(`Вы не ответили на вопрос №${i + 1}!`);
+                return;
+            }
+            if (parseInt(selected.value) === QUESTIONS[i].ans) {
+                score++;
+            }
+        }
+
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.innerText = "⏳ Отправка...";
+
+        const newEntry = {
+            name: nameInput,
+            score: score,
+            total: QUESTIONS.length,
+            time: Date.now()
+        };
+
+        // Сохраняем локально
+        let currentData = JSON.parse(localStorage.getItem(`bio_res_${roomId}`) || '[]');
+        
+        // Синхронизируем с облаком, чтобы доска увидела ответ с телефона
+        try {
+            const getResp = await fetch(API_URL);
+            if (getResp.ok) {
+                const cloudData = await getResp.json();
+                if (Array.isArray(cloudData)) currentData = cloudData;
+            }
+        } catch (e) {}
+
+        currentData.push(newEntry);
+        localStorage.setItem(`bio_res_${roomId}`, JSON.stringify(currentData));
+
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify(currentData)
+            });
+        } catch (e) {}
+
+        document.getElementById('quiz-form-area').classList.add('hidden');
+        document.getElementById('quiz-done-area').classList.remove('hidden');
+        document.getElementById('personal-score-text').innerText = `${nameInput}, ваш результат: ${score} из ${QUESTIONS.length}`;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.innerText = text;
+        return div.innerHTML;
+    }
+</script>
+
+</body>
+</html>
